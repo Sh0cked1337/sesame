@@ -1,0 +1,32 @@
+# Configuration de Sésame
+
+[ia]
+# Modèle Ollama (IA locale, gratuite). Il doit savoir appeler des outils.
+# qwen3:4b-instruct-2507-q4_K_M -> rapide, sans « réflexion », tient dans 4 Go (recommandé)
+# qwen3:8b  -> plus malin, plus lent (déborde sur la RAM)
+modele = "qwen3:4b-instruct-2507-q4_K_M"
+hote = "http://localhost:11434"
+temperature = 0.2
+# Taille du contexte (en tokens). Plus grand = plus de mémoire vidéo.
+contexte = 4096
+# Nombre de messages gardés dans l'historique de la conversation
+historique_max = 20
+# Nombre maximum d'actions enchaînées pour une seule demande
+etapes_max = 8
+
+[interface]
+# Transparence de la fenêtre : 1.0 = opaque, 0.85 = on devine bien le bureau derrière
+opacite = 0.92
+
+[voix]
+# Modèle de reconnaissance vocale Whisper (tourne sur le processeur) :
+# "base" = rapide mais moins précis, "small" = bon compromis, "medium" = précis mais lent
+modele_whisper = "small"
+# Secondes de silence avant d'arrêter l'écoute
+silence_fin = 1.3
+# Lire les réponses à voix haute au démarrage (bouton haut-parleur dans la fenêtre)
+lire_reponses = false
+
+[securite]
+# true = demande confirmation avant les actions risquées (supprimer, éteindre…)
+confirmations = true

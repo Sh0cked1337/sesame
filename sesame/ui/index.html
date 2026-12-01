@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Sésame</title>
+<style>
+:root{
+  --bg:#08071a;
+  --verre:rgba(255,255,255,.055);
+  --verre-fort:rgba(255,255,255,.09);
+  --bord:rgba(255,255,255,.14);
+  --bord-fort:rgba(255,255,255,.26);
+  --texte:#f3f1ff;
+  --texte-2:rgba(236,233,255,.62);
+  --texte-3:rgba(236,233,255,.38);
+  --vert:#3ee08f;
+  --orange:#ffb547;
+  /* Couleurs du thème (modifiées par les réglages) */
+  --c1:#5b2bd6; --c2:#1f5fd1; --c3:#a43ad8; --c4:#1fb8a8;
+  --acc1:124,77,255; --acc2:64,112,255;
+  --zoom:1; --halos:1;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--texte);
+  font-family:"Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none}
+body{zoom:var(--zoom);transition:background .3s}
+/* Fond : halos colorés flous */
+.halo{position:fixed;border-radius:50%;filter:blur(70px);pointer-events:none;transition:background .4s,opacity .4s}
+.h1{width:340px;height:340px;background:var(--c1);left:-90px;top:-120px;opacity:calc(.55*var(--halos))}
+.h2{width:300px;height:300px;background:var(--c2);right:-80px;bottom:-140px;opacity:calc(.45*var(--halos))}
+.h3{width:220px;height:220px;background:var(--c3);left:42%;top:20%;opacity:calc(.35*var(--halos))}
+.h4{width:160px;height:160px;background:var(--c4);left:8%;bottom:-60px;opacity:calc(.25*var(--halos))}
+.fond-image{position:fixed;inset:0;background-size:cover;background-position:center;opacity:0;transition:opacity .4s}
+.fond-image::after{content:"";position:absolute;inset:0;background:rgba(8,7,26,var(--voile,.55))}
+
+.carte{position:absolute;inset:14px;border-radius:22px;background:var(--verre);
+  border:1px solid var(--bord);backdrop-filter:blur(24px);display:flex;flex-direction:column;
+  padding:18px 22px 20px}
+.entete{display:flex;align-items:center;gap:12px;-webkit-app-region:drag}
+.logo{width:40px;height:40px;border-radius:50%;border:1px solid var(--bord-fort);
+  display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.04)}
+.logo svg{width:20px;height:20px}
+.nom{font-size:15px;font-weight:600;letter-spacing:.2px}
+.statut{font-size:11.5px;color:var(--texte-2);margin-top:1px}
+.espace{flex:1}
+.pastille{display:flex;align-items:center;gap:7px;font-size:10.5px;font-weight:600;letter-spacing:.8px;
+  text-transform:uppercase;padding:6px 12px;border-radius:999px;border:1px solid var(--bord-fort);
+  background:rgba(255,255,255,.05);color:var(--texte);-webkit-app-region:no-drag}
+.point{width:7px;height:7px;border-radius:50%;background:var(--texte-3)}
+.point.ok{background:var(--vert);box-shadow:0 0 8px var(--vert)}
+.point.ko{background:var(--orange);box-shadow:0 0 8px var(--orange)}
+.btn-rond{width:30px;height:30px;border-radius:50%;border:1px solid var(--bord-fort);background:transparent;
+  color:var(--texte-2);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  -webkit-app-region:no-drag;transition:.15s}
+.btn-rond:hover{background:var(--verre-fort);color:var(--texte)}
+.btn-rond svg{width:14px;height:14px}
+
+/* Conversation */
+.fil{flex:1;overflow-y:auto;margin:14px -6px 0;padding:0 6px;display:none;flex-direction:column;gap:10px;
+  user-select:text;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+body.discussion .fil{display:flex}
+.msg{max-width:82%;font-size:14px;line-height:1.5;padding:9px 13px;border-radius:14px;white-space:pre-wrap;
+  animation:entre .2s ease-out}
+.moi{align-self:flex-end;background:linear-gradient(135deg,rgba(var(--acc1),.55),rgba(var(--acc2),.45));
+  border:1px solid rgba(var(--acc1),.45)}
+.lui{align-self:flex-start;background:var(--verre-fort);border:1px solid var(--bord)}
+.actions{display:flex;flex-wrap:wrap;gap:6px;align-self:flex-start}
+.puce{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;padding:4px 10px;border-radius:999px;
+  background:rgba(255,255,255,.05);border:1px solid var(--bord);color:var(--texte-2);
+  font-family:Consolas,monospace;animation:entre .2s ease-out}
+.puce i{width:6px;height:6px;border-radius:50%;background:var(--vert)}
+.confirm{align-self:stretch;border:1px solid rgba(255,181,71,.45);background:rgba(255,181,71,.09);
+  border-radius:14px;padding:11px 13px;font-size:13.5px;animation:entre .2s ease-out}
+.confirm p{margin-bottom:9px;color:#ffe2b5}
+.confirm code{font-family:Consolas,monospace;font-size:12px;color:var(--texte-2);display:block;margin-top:3px;
+  word-break:break-all}
+.confirm button{font:inherit;font-size:12.5px;padding:5px 16px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--bord-fort);background:rgba(255,255,255,.06);color:var(--texte);margin-right:6px}
+.confirm button.oui{background:rgba(255,181,71,.25);border-color:rgba(255,181,71,.6)}
+.confirm button:disabled{opacity:.4;cursor:default}
+.reflexion{align-self:flex-start;display:flex;gap:4px;padding:12px 14px}
+.reflexion span{width:6px;height:6px;border-radius:50%;background:var(--texte-2);animation:saut 1s infinite}
+.reflexion span:nth-child(2){animation-delay:.15s}.reflexion span:nth-child(3){animation-delay:.3s}
+@keyframes saut{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+@keyframes entre{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* Champ de saisie */
+.saisie{margin-top:18px;display:flex;align-items:center;gap:12px;padding:0 8px 0 18px;height:54px;
+  border-radius:16px;border:1px solid var(--bord-fort);background:rgba(255,255,255,.07);transition:.15s}
+.saisie:focus-within{border-color:rgba(var(--acc1),.7);background:rgba(255,255,255,.09)}
+.saisie>svg{width:20px;height:20px;color:var(--texte-2);flex-shrink:0}
+.saisie input{flex:1;background:transparent;border:0;outline:0;color:var(--texte);font:inherit;font-size:15px;
+  caret-color:#fff}
+.saisie input::placeholder{color:var(--texte-3)}
+.envoyer{width:36px;height:36px;border-radius:50%;border:0;background:#fff;color:#14112b;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;transition:.15s}
+.envoyer:hover{transform:scale(1.06)}
+.envoyer svg{width:16px;height:16px}
+.micro{position:relative;width:36px;height:36px;border-radius:50%;border:1px solid var(--bord-fort);
+  background:rgba(255,255,255,.05);color:var(--texte-2);cursor:pointer;display:flex;align-items:center;
+  justify-content:center;transition:.15s}
+.micro:hover{color:var(--texte);background:var(--verre-fort)}
+.micro svg{width:17px;height:17px;position:relative}
+.micro .onde{position:absolute;inset:-1px;border-radius:50%;background:rgba(255,80,120,.35);transform:scale(1);
+  transition:transform .08s linear;opacity:0}
+.micro.ecoute{color:#fff;background:#ff4f7b;border-color:#ff4f7b}
+.micro.ecoute .onde{opacity:1}
+.micro.transcrit{color:#fff;background:rgba(var(--acc1),.7);border-color:transparent;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.btn-rond.actif{color:#fff;background:rgba(var(--acc1),.45);border-color:rgba(var(--acc1),.7)}
+
+/* Actions rapides */
+.titre-rapide{margin-top:16px;font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--texte-2)}
+.rapides{margin-top:9px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+body.discussion .titre-rapide{display:none}
+body.discussion .rapides{margin-top:12px}
+.tuile{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:13px;border:1px solid var(--bord);
+  background:rgba(255,255,255,.04);cursor:pointer;transition:.15s;text-align:left;color:var(--texte);font:inherit}
+.tuile:hover{background:var(--verre-fort);border-color:var(--bord-fort);transform:translateY(-1px)}
+.ico{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.ico svg{width:16px;height:16px;color:#fff}
+.rose{background:linear-gradient(135deg,#ff5fa2,#d6337f)}
+.violet{background:linear-gradient(135deg,#9a6bff,#6a3df0)}
+.bleu{background:linear-gradient(135deg,#4f9dff,#2a63e8)}
+.vert{background:linear-gradient(135deg,#3fe0a0,#13a978)}
+.t1{font-size:12.5px;font-weight:600}
+.t2{font-size:10.5px;color:var(--texte-2);margin-top:1px}
+body.discussion .t2{display:none}
+
+/* Réglages */
+.reglages{display:none;flex:1;overflow-y:auto;margin:16px -6px 0;padding:0 6px;flex-direction:column;gap:18px;
+  scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+body.mode-reglages .reglages{display:flex}
+body.mode-reglages .fil,body.mode-reglages .saisie,body.mode-reglages .titre-rapide,
+body.mode-reglages .rapides{display:none!important}
+.groupe h3{font-size:10px;font-weight:600;letter-spacing:1.4px;color:var(--texte-2);margin-bottom:10px;text-transform:uppercase}
+.themes{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.theme{height:62px;border-radius:13px;border:1px solid var(--bord);cursor:pointer;position:relative;overflow:hidden;
+  display:flex;align-items:flex-end;padding:7px 9px;font-size:11px;font-weight:600;color:#fff;transition:.15s;
+  text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.theme:hover{transform:translateY(-1px);border-color:var(--bord-fort)}
+.theme.choisi{border:2px solid #fff}
+.theme.image{background:rgba(255,255,255,.05);justify-content:center;align-items:center;flex-direction:column;gap:4px;
+  color:var(--texte-2);text-shadow:none;background-size:cover;background-position:center}
+.theme.image svg{width:18px;height:18px}
+.ligne{display:flex;align-items:center;gap:14px;padding:10px 14px;border-radius:13px;border:1px solid var(--bord);
+  background:rgba(255,255,255,.04)}
+.ligne+.ligne{margin-top:8px}
+.ligne label{flex:1;font-size:13px}
+.ligne small{display:block;font-size:11px;color:var(--texte-2);margin-top:1px}
+.ligne .val{font-size:12px;color:var(--texte-2);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:200px;height:4px;border-radius:4px;
+  background:rgba(255,255,255,.15);outline:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;
+  cursor:pointer;box-shadow:0 0 0 4px rgba(var(--acc1),.35)}
+.choix{display:flex;gap:4px;padding:3px;border-radius:999px;border:1px solid var(--bord)}
+.choix button{font:inherit;font-size:12px;color:var(--texte-2);background:transparent;border:0;padding:4px 12px;
+  border-radius:999px;cursor:pointer}
+.choix button.on{background:rgba(var(--acc1),.45);color:#fff}
+.interrupteur{width:38px;height:22px;border-radius:999px;background:rgba(255,255,255,.15);position:relative;cursor:pointer;
+  border:0;transition:.2s;flex-shrink:0}
+.interrupteur::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;top:3px;left:3px;
+  transition:.2s}
+.interrupteur.on{background:rgb(var(--acc1))}
+.interrupteur.on::after{left:19px}
+.bouton-texte{font:inherit;font-size:12.5px;color:var(--texte);background:rgba(255,255,255,.06);border:1px solid var(--bord-fort);
+  padding:6px 14px;border-radius:999px;cursor:pointer}
+.bouton-texte:hover{background:var(--verre-fort)}
+.champ-reglage{font:inherit;font-size:13px;color:var(--texte);background:rgba(255,255,255,.06);
+  border:1px solid var(--bord-fort);border-radius:10px;padding:8px 12px;outline:0;user-select:text}
+.champ-reglage:focus{border-color:rgba(var(--acc1),.7)}
+.champ-reglage::placeholder{color:var(--texte-3)}
+.msg.rappel{align-self:stretch;background:rgba(255,181,71,.12);border:1px solid rgba(255,181,71,.5);color:#ffe2b5}
+</style>
+</head>
+<body>
+<div class="fond-image" id="fondImage"></div><div class="halo h1"></div><div class="halo h2"></div><div class="halo h3"></div><div class="halo h4"></div>
+
+<div class="carte">
+  <div class="entete pywebview-drag-region">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>
+      </svg>
+    </div>
+    <div>
+      <div class="nom">Sésame</div>
+      <div class="statut" id="statut">Démarrage…</div>
+    </div>
+    <div class="espace"></div>
+    <div class="pastille"><span class="point" id="point"></span><span id="modele">IA locale</span></div>
+    <button class="btn-rond" id="btnReglages" title="Personnaliser l'interface" onclick="basculerReglages()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+    </button>
+    <button class="btn-rond" id="hautparleur" title="Lire les réponses à voix haute" onclick="basculerVoix()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+    <button class="btn-rond" title="Nouvelle conversation" onclick="nouvelle()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+    </button>
+    <button class="btn-rond" title="Réduire dans la barre des tâches" onclick="api() && api().reduire()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 12h12"/></svg>
+    </button>
+    <button class="btn-rond" title="Masquer — Sésame reste actif près de l'horloge (Alt+S pour revenir)" onclick="masquer()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </div>
+
+  <div class="fil" id="fil"></div>
+
+  <div class="reglages" id="reglages">
+    <div class="groupe">
+      <h3>Fond</h3>
+      <div class="themes" id="themes"></div>
+    </div>
+    <div class="groupe">
+      <h3>Apparence</h3>
+      <div class="ligne"><label>Opacité de la fenêtre<small>Plus bas = on voit davantage le bureau derrière</small></label>
+        <input type="range" id="rOpacite" min="55" max="100" step="1"><span class="val" id="vOpacite"></span></div>
+      <div class="ligne"><label>Intensité des couleurs<small>Halos lumineux du fond</small></label>
+        <input type="range" id="rHalos" min="0" max="160" step="5"><span class="val" id="vHalos"></span></div>
+      <div class="ligne" id="ligneVoile"><label>Assombrir l'image<small>Pour garder le texte lisible</small></label>
+        <input type="range" id="rVoile" min="0" max="90" step="5"><span class="val" id="vVoile"></span></div>
+      <div class="ligne"><label>Taille du texte</label>
+        <div class="choix" id="cZoom"><button data-v="0.9">Petit</button><button data-v="1">Normal</button><button data-v="1.12">Grand</button></div></div>
+    </div>
+    <div class="groupe">
+      <h3>Résumé du matin</h3>
+      <div class="ligne"><label>Résumé automatique<small>Météo, cours et tâches, affichés et lus à voix haute une fois par jour</small></label>
+        <button class="interrupteur" id="iMatin"></button></div>
+      <div class="ligne"><label>Heure du résumé<small>S'il est plus tard quand tu allumes le PC (avant midi), il arrive tout de suite</small></label>
+        <input type="time" class="champ-reglage" id="heureMatin" style="width:120px"></div>
+      <div class="ligne"><label>Ville pour la météo</label>
+        <input class="champ-reglage" id="ville" style="width:200px" placeholder="Paris" spellcheck="false">
+        <button class="bouton-texte" id="voirResume">Voir maintenant</button></div>
+    </div>
+    <div class="groupe">
+      <h3>Emploi du temps</h3>
+      <div class="ligne" style="flex-direction:column;align-items:stretch;gap:10px">
+        <label>Lien iCal de ton planning<small>Sur ADE / Hyperplanning : « Exporter » ou « S'abonner », puis copie le lien (.ics, .shu, webcal://…)</small></label>
+        <input class="champ-reglage" id="edtLien" placeholder="https://planning.univ-….fr/jsp/custom/modules/plannings/….shu" spellcheck="false">
+        <div style="display:flex;gap:10px;align-items:center">
+          <input class="champ-reglage" id="edtGroupe" placeholder="Groupe (ex. 3A1), facultatif" style="width:220px" spellcheck="false">
+          <button class="bouton-texte" id="edtBouton">Enregistrer</button>
+          <span id="edtStatut" style="font-size:12px;color:var(--texte-2)"></span>
+        </div>
+      </div>
+    </div>
+    <div class="groupe">
+      <h3>Comportement</h3>
+      <div class="ligne"><label>Lire les réponses à voix haute</label><button class="interrupteur" id="iVoix"></button></div>
+      <div class="ligne"><label>Lancer Sésame au démarrage de Windows</label><button class="interrupteur" id="iDemarrage"></button></div>
+      <div class="ligne"><label>Toujours au premier plan<small>La fenêtre reste au-dessus des autres</small></label><button class="interrupteur" id="iDessus"></button></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;padding-bottom:4px">
+      <button class="bouton-texte" onclick="reinitialiser()">Réinitialiser</button>
+      <button class="bouton-texte" onclick="basculerReglages()">Terminé</button>
+    </div>
+  </div>
+
+  <form class="saisie" id="form">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="champ" autocomplete="off" spellcheck="false" placeholder="Que puis-je faire pour toi ?">
+    <button class="micro" type="button" id="micro" title="Parler (Alt+D)" onclick="basculerMicro()">
+      <span class="onde" id="onde"></span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+    </button>
+    <button class="envoyer" type="submit" title="Envoyer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+
+  <div class="titre-rapide">ACTIONS RAPIDES</div>
+  <div class="rapides">
+    <button class="tuile" data-texte="Joue ">
+      <div class="ico rose"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></div>
+      <div><div class="t1">Musique</div><div class="t2">Spotify, pause</div></div>
+    </button>
+    <button class="tuile" data-texte="Range mes téléchargements" data-direct="1">
+      <div class="ico violet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+      <div><div class="t1">Fichiers</div><div class="t2">Ranger, chercher</div></div>
+    </button>
+    <button class="tuile" data-texte="Donne-moi l'état du PC" data-direct="1">
+      <div class="ico bleu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div>
+      <div><div class="t1">Système</div><div class="t2">Batterie, son, écran</div></div>
+    </button>
+    <button class="tuile" data-texte="Mets un minuteur de 25 minutes">
+      <div class="ico vert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></svg></div>
+      <div><div class="t1">Minuteur</div><div class="t2">Rappels, pauses</div></div>
+    </button>
+  </div>
+</div>
+
+<script>
+const fil = document.getElementById('fil');
+const champ = document.getElementById('champ');
+let occupe = false, bulleReflexion = null, groupeActions = null;
+
+function api(){ return window.pywebview && window.pywebview.api; }
+
+function ajouter(el){ fil.appendChild(el); fil.scrollTop = fil.scrollHeight; }
+function bulle(texte, classe){
+  const d = document.createElement('div'); d.className = 'msg ' + classe; d.textContent = texte; ajouter(d); return d;
+}
+function ouvrirDiscussion(){
+  if (!document.body.classList.contains('discussion')){
+    document.body.classList.add('discussion');
+    api() && api().agrandir(true);
+  }
+}
+function reflexion(on){
+  if (on && !bulleReflexion){
+    bulleReflexion = document.createElement('div'); bulleReflexion.className = 'reflexion';
+    bulleReflexion.innerHTML = '<span></span><span></span><span></span>'; ajouter(bulleReflexion);
+  } else if (!on && bulleReflexion){ bulleReflexion.remove(); bulleReflexion = null; }
+}
+
+function envoyer(texte){
+  texte = texte.trim();
+  if (!texte || occupe || !api()) return;
+  ouvrirDiscussion();
+  bulle(texte, 'moi');
+  champ.value = ''; occupe = true; groupeActions = null;
+  reflexion(true);
+  api().envoyer(texte);
+}
+
+document.getElementById('form').addEventListener('submit', e => { e.preventDefault(); envoyer(champ.value); });
+document.querySelectorAll('.tuile').forEach(t => t.addEventListener('click', () => {
+  if (t.dataset.direct) envoyer(t.dataset.texte);
+  else { champ.value = t.dataset.texte; champ.focus(); }
+}));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') masquer(); });
+
+function masquer(){ api() && api().masquer(); }
+function nouvelle(){
+  fil.innerHTML = ''; document.body.classList.remove('discussion');
+  api() && (api().oublier(), api().agrandir(false)); champ.focus();
+}
+
+// Appelé par Python
+window.sesame = {
+  statut(ok, texte, modele){
+    document.getElementById('point').className = 'point ' + (ok ? 'ok' : 'ko');
+    document.getElementById('statut').textContent = texte;
+    document.getElementById('modele').textContent = modele;
+  },
+  action(nom){
+    reflexion(false);
+    if (!groupeActions){ groupeActions = document.createElement('div'); groupeActions.className = 'actions'; ajouter(groupeActions); }
+    const p = document.createElement('span'); p.className = 'puce'; p.innerHTML = '<i></i>'; p.append(nom);
+    groupeActions.appendChild(p); fil.scrollTop = fil.scrollHeight;
+    reflexion(true);
+  },
+  confirmer(id, question){
+    reflexion(false);
+    const c = document.createElement('div'); c.className = 'confirm';
+    c.innerHTML = '<p>Je fais cette action ?<code></code></p><button class="oui">Oui</button><button>Non</button>';
+    c.querySelector('code').textContent = question;
+    const [oui, non] = c.querySelectorAll('button');
+    const choix = v => { oui.disabled = non.disabled = true; api().confirmer(id, v); if (v) reflexion(true); };
+    oui.onclick = () => choix(true); non.onclick = () => choix(false);
+    ajouter(c);
+  },
+  reponse(texte){
+    reflexion(false); bulle(texte, 'lui'); occupe = false; groupeActions = null; champ.focus();
+  },
+  focus(){ champ.focus(); champ.select(); },
+  micro(etat){  // "ecoute", "transcrit" ou ""
+    micro.className = 'micro ' + etat;
+    champ.placeholder = etat === 'ecoute' ? 'Je t\'écoute…' : etat === 'transcrit' ? 'Je transcris…' : 'Que puis-je faire pour toi ?';
+    if (!etat) onde.style.transform = 'scale(1)';
+  },
+  niveau(n){ onde.style.transform = 'scale(' + (1 + n * 0.7).toFixed(2) + ')'; },
+  dicte(texte){ if (texte) envoyer(texte); },
+  voix(active){ document.getElementById('hautparleur').classList.toggle('actif', active); },
+};
+const micro = document.getElementById('micro'), onde = document.getElementById('onde');
+function basculerMicro(){
+  if (!api() || occupe) return;
+  if (micro.classList.contains('ecoute')) api().arreter_ecoute(); else api().ecouter();
+}
+// ---------------- Réglages de l'interface ----------------
+const THEMES = {
+  nuit:     {nom:'Nuit',     bg:'#08071a', c:['#5b2bd6','#1f5fd1','#a43ad8','#1fb8a8'], a:['124,77,255','64,112,255']},
+  ocean:    {nom:'Océan',    bg:'#041320', c:['#0f6fd1','#10b5c9','#1f3fd6','#36d6b0'], a:['32,150,255','20,190,200']},
+  aurore:   {nom:'Aurore',   bg:'#1a0712', c:['#ff4f7b','#ff9a3c','#c23ad8','#ffd23b'], a:['255,90,130','255,150,60']},
+  foret:    {nom:'Forêt',    bg:'#06140c', c:['#1f9d5a','#6bcf3f','#0f6e56','#c7d63b'], a:['40,190,110','120,200,70']},
+  graphite: {nom:'Graphite', bg:'#0d0d10', c:['#4a4a55','#6a6a78','#3a3a44','#8a8a96'], a:['150,150,170','110,110,130']},
+};
+const DEFAUT = {theme:'nuit', image:'', opacite:92, halos:100, voile:55, zoom:1, voix:false, dessus:true,
+  matin_auto:true, heure_matin:'07:30', ville:'Paris'};
+let reglages = {...DEFAUT};
+const $ = id => document.getElementById(id);
+
+function appliquer(){
+  const r = reglages, t = THEMES[r.theme] || THEMES.nuit, s = document.documentElement.style;
+  s.setProperty('--bg', t.bg);
+  t.c.forEach((c, i) => s.setProperty('--c' + (i + 1), c));
+  s.setProperty('--acc1', t.a[0]); s.setProperty('--acc2', t.a[1]);
+  s.setProperty('--halos', r.halos / 100);
+  s.setProperty('--zoom', r.zoom);
+  s.setProperty('--voile', r.voile / 100);
+  const fi = $('fondImage');
+  if (r.image){ fi.style.backgroundImage = `url("${r.image}")`; fi.style.opacity = 1; }
+  else fi.style.opacity = 0;
+  sesame.voix(r.voix);
+  // Interface du panneau
+  document.querySelectorAll('.theme').forEach(el =>
+    el.classList.toggle('choisi', el.dataset.t === (r.image ? 'image' : r.theme)));
+  const img = document.querySelector('.theme.image');
+  if (img) img.style.backgroundImage = r.image ? `linear-gradient(rgba(0,0,0,.35),rgba(0,0,0,.35)),url("${r.image}")` : '';
+  $('rOpacite').value = r.opacite; $('vOpacite').textContent = r.opacite + ' %';
+  $('rHalos').value = r.halos;     $('vHalos').textContent = r.halos + ' %';
+  $('rVoile').value = r.voile;     $('vVoile').textContent = r.voile + ' %';
+  $('ligneVoile').style.display = r.image ? '' : 'none';
+  document.querySelectorAll('#cZoom button').forEach(b => b.classList.toggle('on', +b.dataset.v === +r.zoom));
+  $('iVoix').classList.toggle('on', r.voix);
+  $('iDessus').classList.toggle('on', r.dessus);
+  $('iMatin').classList.toggle('on', r.matin_auto);
+  if (document.activeElement !== $('heureMatin')) $('heureMatin').value = r.heure_matin;
+  if (document.activeElement !== $('ville')) $('ville').value = r.ville;
+}
+let minuterie;
+function changer(cle, valeur){
+  reglages[cle] = valeur; appliquer();
+  clearTimeout(minuterie);  // sauvegarde groupée pendant qu'on glisse un curseur
+  minuterie = setTimeout(() => api() && api().sauver_reglages(reglages), 250);
+}
+
+// Vignettes de thèmes
+const zoneThemes = $('themes');
+for (const [cle, t] of Object.entries(THEMES)){
+  const d = document.createElement('div'); d.className = 'theme'; d.dataset.t = cle; d.textContent = t.nom;
+  d.style.background = `radial-gradient(circle at 20% 15%, ${t.c[0]}, transparent 60%),
+    radial-gradient(circle at 85% 90%, ${t.c[1]}, transparent 60%), radial-gradient(circle at 55% 45%, ${t.c[2]}aa, transparent 55%), ${t.bg}`;
+  d.onclick = () => { reglages.image = ''; changer('theme', cle); };
+  zoneThemes.appendChild(d);
+}
+const vignetteImage = document.createElement('div');
+vignetteImage.className = 'theme image'; vignetteImage.dataset.t = 'image';
+vignetteImage.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Image…';
+vignetteImage.onclick = async () => {
+  const chemin = await api().choisir_image();
+  if (chemin) changer('image', chemin);
+};
+zoneThemes.appendChild(vignetteImage);
+
+$('rOpacite').oninput = e => { changer('opacite', +e.target.value); api() && api().opacite(+e.target.value); };
+$('rHalos').oninput = e => changer('halos', +e.target.value);
+$('rVoile').oninput = e => changer('voile', +e.target.value);
+document.querySelectorAll('#cZoom button').forEach(b => b.onclick = () => changer('zoom', +b.dataset.v));
+$('iVoix').onclick = () => { changer('voix', !reglages.voix); api().lire_reponses(reglages.voix); };
+$('iDessus').onclick = () => { changer('dessus', !reglages.dessus); api().premier_plan(reglages.dessus); };
+$('iDemarrage').onclick = async () => {
+  const actif = await api().demarrage_auto(!$('iDemarrage').classList.contains('on'));
+  $('iDemarrage').classList.toggle('on', actif);
+};
+
+function basculerReglages(){
+  const ouvert = document.body.classList.toggle('mode-reglages');
+  $('btnReglages').classList.toggle('actif', ouvert);
+  api() && api().agrandir(ouvert || document.body.classList.contains('discussion'));
+}
+function reinitialiser(){
+  reglages = {...DEFAUT}; appliquer();
+  api().sauver_reglages(reglages); api().opacite(reglages.opacite);
+  api().lire_reponses(false); api().premier_plan(true);
+}
+// Le haut-parleur de l'en-tête et l'interrupteur restent synchronisés
+function basculerVoix(){
+  if (!api()) return;
+  changer('voix', !reglages.voix); api().lire_reponses(reglages.voix);
+}
+
+sesame.annonce = texte => { ouvrirDiscussion(); bulle(texte, 'lui'); };
+$('iMatin').onclick = () => changer('matin_auto', !reglages.matin_auto);
+$('heureMatin').onchange = e => changer('heure_matin', e.target.value || '07:30');
+$('ville').onchange = e => changer('ville', e.target.value.trim() || 'Paris');
+$('voirResume').onclick = () => { basculerReglages(); envoyer('résumé du matin'); };
+sesame.rappel = message => { ouvrirDiscussion(); bulle('⏰ Rappel : ' + message, 'lui rappel'); };
+
+$('edtBouton').onclick = async () => {
+  $('edtStatut').textContent = 'Lecture du planning…';
+  $('edtStatut').textContent = await api().edt_enregistrer($('edtLien').value, $('edtGroupe').value);
+};
+
+window.addEventListener('pywebviewready', async () => {
+  api().pret(); champ.focus();
+  api().edt_config().then(c => { $('edtLien').value = c.lien; $('edtGroupe').value = c.groupe; });
+  const r = await api().lire_reglages();
+  reglages = {...DEFAUT, ...r.reglages};
+  $('iDemarrage').classList.toggle('on', r.demarrage);
+  appliquer();
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Cœur
+ollama>=0.6
+psutil
+pywin32
+comtypes
+pywinauto
+
+# Système
+pycaw
+screen-brightness-control
+pyperclip
+mss
+send2trash
+winotify
+
+# Interface
+pywebview
+pystray
+pillow
+numpy
+
+# Voix (dictée Whisper locale + synthèse vocale Windows)
+faster-whisper
+sounddevice
+pyttsx3
+
+# Webcam
+opencv-python
+
+# Emploi du temps (iCal)
+icalendar
+recurring-ical-events
+
+# YouTube
+yt-dlp
+youtube-transcript-api

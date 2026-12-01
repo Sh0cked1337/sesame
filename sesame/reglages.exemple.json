@@ -1,0 +1,13 @@
+{
+  "theme": "nuit",
+  "image": "",
+  "opacite": 96,
+  "halos": 55,
+  "voile": 55,
+  "zoom": 1,
+  "voix": false,
+  "dessus": true,
+  "matin_auto": true,
+  "heure_matin": "07:30",
+  "ville": "Paris"
+}

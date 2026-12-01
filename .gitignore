@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Données personnelles générées à l'usage (ne jamais publier)
+sesame/reglages.json
+sesame/logs/*
+!sesame/logs/.gitkeep
+sesame/ui/fonds/
+
+# Divers
+.vscode/
+.idea/
+*.log
+Thumbs.db
+desktop.ini
