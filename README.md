@@ -22,9 +22,21 @@ avec une IA qui tourne **chez toi**. Gratuit, hors ligne, sans compte, sans clé
 
 ---
 
+## 🎬 La vidéo
+
+<div align="center">
+<a href="https://github.com/Sh0cked1337/sesame/releases/download/v1.0.0/sesame-presentation.mp4">
+  <img src="docs/images/video-poster.png" alt="Regarder la vidéo de présentation de Sésame" width="85%">
+</a>
+<br>
+<sub>▶️ <a href="https://github.com/Sh0cked1337/sesame/releases/download/v1.0.0/sesame-presentation.mp4"><b>Regarder la vidéo de présentation</b></a> (53 s, 1080p 60 i/s)</sub>
+</div>
+
 ## ✨ Aperçu
 
 <div align="center">
+<img src="docs/images/demo.gif" alt="Sésame en action : Spotify, volume et minuteur en une phrase" width="85%">
+<br><br>
 <img src="docs/images/accueil.png" alt="Fenêtre d'accueil de Sésame" width="80%">
 </div>
 
