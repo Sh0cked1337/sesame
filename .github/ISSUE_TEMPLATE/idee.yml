@@ -1,0 +1,23 @@
+name: 💡 Proposer une idée
+description: Une nouvelle action, une amélioration, une appli à piloter
+labels: ["idée"]
+body:
+  - type: textarea
+    id: besoin
+    attributes:
+      label: Ce que tu aimerais pouvoir dire à Sésame
+      placeholder: « mets le PC en mode cours »
+    validations:
+      required: true
+  - type: textarea
+    id: comportement
+    attributes:
+      label: Ce que Sésame devrait faire
+    validations:
+      required: true
+  - type: checkboxes
+    id: aide
+    attributes:
+      label: Contribution
+      options:
+        - label: Je veux bien essayer de le coder (voir docs/ajouter-un-outil.md)

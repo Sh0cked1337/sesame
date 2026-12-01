@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: 📚 Documentation
+    url: https://github.com/Sh0cked1337/sesame/tree/main/docs
+    about: Installation, utilisation, ajouter un outil, dépannage

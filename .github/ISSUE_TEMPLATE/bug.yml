@@ -1,0 +1,39 @@
+name: 🐛 Signaler un bug
+description: Sésame ne fait pas ce qu'il devrait
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Merci de prendre le temps de signaler un problème !
+        ⚠️ Ne colle pas d'informations personnelles (liens d'emploi du temps, contacts, chemins avec ton nom…).
+  - type: textarea
+    id: phrase
+    attributes:
+      label: Ce que tu as demandé
+      description: La phrase exacte envoyée à Sésame.
+      placeholder: « range mes téléchargements »
+    validations:
+      required: true
+  - type: textarea
+    id: attendu
+    attributes:
+      label: Ce qui s'est passé / ce que tu attendais
+    validations:
+      required: true
+  - type: textarea
+    id: journal
+    attributes:
+      label: Extrait du journal ou de la console
+      description: Lignes utiles de `sesame/logs/actions.log` ou du mode terminal (`Sesame-terminal.bat`).
+      render: text
+  - type: input
+    id: modele
+    attributes:
+      label: Modèle Ollama
+      placeholder: qwen3:4b-instruct-2507-q4_K_M
+  - type: input
+    id: windows
+    attributes:
+      label: Version de Windows et de Python
+      placeholder: Windows 11, Python 3.13
